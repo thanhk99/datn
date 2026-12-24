@@ -1,0 +1,19 @@
+[
+    {
+        "name": "company_margin_at_vix",
+        "description": "Tra cứu tỷ lệ ký quỹ (margin) của mã chứng khoán tại VIX.",
+        "parameters": {
+            "type": "object",
+            "properties": {"symbol": {"type": "string"}}
+        }
+    },
+    {
+        "name": "vix_search",
+        "description": "Công cụ tìm kiếm tổng hợp thông tin từ website VIX.",
+        "parameters": {
+            "type": "object",
+            "properties": {"query": {"type": "string"}},
+            "required": ["query"]
+        }
+    }
+]

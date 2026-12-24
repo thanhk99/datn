@@ -1,0 +1,42 @@
+# ==========================================
+# Secrets & Environment
+# ==========================================
+.env
+*.env
+!.env.example
+
+# ==========================================
+# Proprietary System Prompts (Excluded)
+# ==========================================
+agents/prompts/*.txt
+
+# ==========================================
+# Internal Data, Mapping & Large Binaries
+# ==========================================
+mapping_para/
+lib/
+output/
+scripts/
+docs/
+*.docx
+*.pptx
+*.mp4
+*.webm
+*.tar.gz
+*.zip
+report/langfuse_agent_logs.json
+
+# ==========================================
+# Python & IDE
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.vscode/
+.idea/
+*.log
+.DS_Store
+Thumbs.db

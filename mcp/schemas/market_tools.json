@@ -1,0 +1,71 @@
+[
+    {
+        "name": "get_index_impact",
+        "description": "Lấy danh sách các mã cổ phiếu tác động mạnh nhất đến chỉ số (top kéo và top đạp chỉ số).",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "index": {
+                    "type": "string",
+                    "description": "Chỉ số cần xem tác động, ví dụ VNINDEX, HNXIndex, VN30"
+                }
+            }
+        }
+    },
+    {
+        "name": "get_market_index",
+        "description": "Lấy tổng quan chỉ số thị trường, thanh khoản, ngành, tự doanh, khối ngoại.",
+        "parameters": {
+            "type": "object",
+            "properties": {}
+        }
+    },
+    {
+        "name": "get_foreign_trade",
+        "description": "Lấy giao dịch khối ngoại theo thị trường/chỉ số (có lịch sử).",
+        "parameters": {
+            "type": "object",
+            "properties": {}
+        }
+    },
+    {
+        "name": "get_current_market_liquidity",
+        "description": "Lấy thanh khoản thị trường hiện tại.",
+        "parameters": {
+            "type": "object",
+            "properties": {}
+        }
+    },
+    {
+        "name": "get_market_commentary",
+        "description": "Lấy bản tin nhận định thị trường mới nhất.",
+        "parameters": {
+            "type": "object",
+            "properties": {}
+        }
+    },
+    {
+        "name": "get_bank_interest_rate",
+        "description": "Lấy lãi suất ngân hàng.",
+        "parameters": {
+            "type": "object",
+            "properties": {}
+        }
+    },
+    {
+        "name": "industry_overview",
+        "description": "Tổng quan nhóm ngành + top cổ phiếu ngành.",
+        "parameters": {
+            "type": "object",
+            "properties": {}
+        }
+    },
+    {
+        "name": "get_top_stock",
+        "description": "Top cổ phiếu theo tiêu chí.",
+        "parameters": {
+            "type": "object",
+            "properties": {}
+        }
+    }
+]

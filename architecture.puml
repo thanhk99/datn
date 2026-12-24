@@ -1,0 +1,98 @@
+@startuml
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+
+package "User Interfaces" {
+  [agent_bot.py (CLI)] as CLI
+  [pipeline_data.py (E2E RAG)] as Pipeline
+}
+
+package "Agent Orchestration Layer" {
+  [Agent Orchestrator] as Orchestrator
+  [SafeGuard Agent] as SafeGuard
+  [Router Agent] as Router
+  [Agent Factory] as Factory
+  [General/Fallback Agent] as Agent
+  [Prompt Manager] as PromptManager
+  database "prompts/*.txt" as Prompts
+  
+  CLI --> Orchestrator
+  Orchestrator --> SafeGuard : 1. Check (allow/not_allow)
+  SafeGuard --> Orchestrator : 2. If allow
+  Orchestrator --> Router : 3. Route
+  Router --> Factory : 4. Determine Agent Type
+  Factory --> PromptManager : 5. Load
+  PromptManager --> Prompts
+  Factory --> Agent : 6. Create Agent
+  Orchestrator --> Agent : 7. Execute Task
+}
+
+package "LLM Integration Layer" {
+  [LLM Client] as LLMClient
+  
+  SafeGuard --> LLMClient : Evaluate Query
+  Router --> LLMClient : Classify Intent
+  Agent --> LLMClient : Generate Response / Action
+}
+
+package "Data Aggregation Layer" {
+  [Data Aggregator] as DataAggregator
+  [MCP Tool] as MCPTool
+  [RAG Provider] as RAGProvider
+  [Web Search Provider] as WebSearch
+  database "SQL Database" as SQLDB
+  
+  Agent --> DataAggregator
+  DataAggregator --> MCPTool
+  MCPTool --> RAGProvider
+  MCPTool --> SQLDB
+  MCPTool --> WebSearch
+}
+
+package "Data Collection & RAG Pipeline" {
+  [Tool Crawl] as ToolCrawl
+  [Clean Data (LLM)] as CleanData
+  [OCR] as OCR
+  [Chunking] as Chunking
+  [Embedding] as Embedding
+  database "Local Vector Store\n(ChromaDB)" as ChromaDB
+  
+  Pipeline --> ToolCrawl
+  Pipeline --> OCR
+  
+  ToolCrawl --> CleanData
+  CleanData --> Embedding
+  
+  OCR --> Chunking
+  Chunking --> Embedding
+  
+  Embedding --> ChromaDB
+  RAGProvider ..> ChromaDB : Query Vectors
+}
+
+package "Observability & Monitoring" {
+  [Monitor Decorators\n(@observe_span, @observe_generation)] as Monitor
+  [Langfuse Client] as LangfuseClient
+  
+  Orchestrator ..> Monitor : Trace
+  SafeGuard ..> Monitor : Trace
+  Router ..> Monitor : Trace
+  Agent ..> Monitor : Trace
+  DataAggregator ..> Monitor : Trace
+  LLMClient ..> Monitor : Trace
+  
+  Monitor --> LangfuseClient
+}
+
+cloud "External Services" {
+  [Ollama Local Server\n(qwen3:q5)] as Ollama
+  [Langfuse Server\n(Self-hosted)] as LangfuseServer
+  [Web APIs\n(Tavily/SerpAPI/DuckDuckGo)] as WebAPIs
+  
+  LLMClient --> Ollama : API Request
+  CleanData --> Ollama : API Request
+  LangfuseClient --> LangfuseServer : Telemetry
+  WebSearch --> WebAPIs : Requests
+}
+
+@enduml

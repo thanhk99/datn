@@ -1,0 +1,10 @@
+[
+    {
+        "name": "showIndicator",
+        "description": "Show technical indicator.",
+        "parameters": {
+            "type": "object",
+            "properties": {"symbol": {"type": "string"}}
+        }
+    }
+]

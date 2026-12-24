@@ -1,0 +1,49 @@
+[
+    {
+        "name": "cashflow",
+        "description": "Lấy báo cáo lưu chuyển tiền tệ (Cashflow Statement) theo năm và kỳ báo cáo.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "symbol": {"type": "string", "description": "Mã cổ phiếu (VD: VNM, FPT, VCB)"},
+                "year": {"type": "integer", "description": "Năm báo cáo (VD: 2024, 2023)"},
+                "period": {"type": "string", "description": "Kỳ báo cáo: 'Q1', 'Q2', 'Q3', 'Q4', 'FY' hoặc 'Cả năm'"}
+            },
+            "required": ["symbol"]
+        }
+    },
+    {
+        "name": "income_statement",
+        "description": "Lấy báo cáo kết quả hoạt động kinh doanh (Income Statement - Doanh thu, Lợi nhuận) theo năm và kỳ báo cáo.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "symbol": {"type": "string", "description": "Mã cổ phiếu (VD: VNM, FPT, VCB)"},
+                "year": {"type": "integer", "description": "Năm báo cáo (VD: 2024, 2023)"},
+                "period": {"type": "string", "description": "Kỳ báo cáo: 'Q1', 'Q2', 'Q3', 'Q4', 'FY' hoặc 'Cả năm'"}
+            },
+            "required": ["symbol"]
+        }
+    },
+    {
+        "name": "balance_sheet",
+        "description": "Lấy bảng cân đối kế toán (Balance Sheet - Tài sản, Nợ, Vốn chủ sở hữu) theo năm và kỳ báo cáo.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "symbol": {"type": "string", "description": "Mã cổ phiếu (VD: VNM, FPT, VCB)"},
+                "year": {"type": "integer", "description": "Năm báo cáo (VD: 2024, 2023)"},
+                "period": {"type": "string", "description": "Kỳ báo cáo: 'Q1', 'Q2', 'Q3', 'Q4', 'FY' hoặc 'Cả năm'"}
+            },
+            "required": ["symbol"]
+        }
+    },
+    {
+        "name": "get_vix_reports",
+        "description": "Lấy danh sách BCTC & BCTN của VIX 3 năm gần nhất.",
+        "parameters": {
+            "type": "object",
+            "properties": {"symbol": {"type": "string"}}
+        }
+    }
+]

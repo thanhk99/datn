@@ -1,0 +1,100 @@
+[
+    {
+        "name": "get_stock_exchange",
+        "description": "Lấy thông tin sàn giao dịch của mã cổ phiếu (VD: HOSE/HNX/UPCOM).",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "symbol": {"type": "string", "description": "Mã cổ phiếu"}
+            },
+            "required": ["symbol"]
+        }
+    },
+    {
+        "name": "get_company_board_members",
+        "description": "Lấy HĐQT, Ban điều hành, Cổ đông lớn.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "symbol": {"type": "string", "description": "Mã cổ phiếu"}
+            },
+            "required": ["symbol"]
+        }
+    },
+    {
+        "name": "get_company_info",
+        "description": "Thông tin chung công ty (Industry, Address, Phone, Website, Email...).",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "symbol": {"type": "string", "description": "Mã cổ phiếu"}
+            },
+            "required": ["symbol"]
+        }
+    },
+    {
+        "name": "get_sub_company",
+        "description": "Lấy công ty con & liên kết.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "symbol": {"type": "string", "description": "Mã cổ phiếu"}
+            },
+            "required": ["symbol"]
+        }
+    },
+    {
+        "name": "get_shareholders_summary",
+        "description": "Tóm tắt cổ đông (top 5, breakdown, fund detail).",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "symbol": {"type": "string", "description": "Mã cổ phiếu"}
+            },
+            "required": ["symbol"]
+        }
+    },
+    {
+        "name": "get_company_business",
+        "description": "Thông tin hoạt động & chiến lược kinh doanh (ROE, ROA, tăng trưởng).",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "symbol": {"type": "string", "description": "Mã cổ phiếu"}
+            },
+            "required": ["symbol"]
+        }
+    },
+    {
+        "name": "get_securities_company",
+        "description": "Danh sách CTCK, lọc theo sàn.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "symbol": {"type": "string", "description": "Mã cổ phiếu (tuỳ chọn)"}
+            }
+        }
+    },
+    {
+        "name": "financial_ratio",
+        "description": "Chỉ số tài chính tổng hợp (TTM, Year, Return Stock).",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "symbol": {"type": "string", "description": "Mã cổ phiếu"}
+            },
+            "required": ["symbol"]
+        }
+    },
+    {
+        "name": "get_company_information_and_business",
+        "description": "Tổng hợp Info + Business.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "symbol": {"type": "string", "description": "Mã cổ phiếu"}
+            },
+            "required": ["symbol"]
+        }
+    }
+]

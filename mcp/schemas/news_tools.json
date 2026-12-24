@@ -1,0 +1,54 @@
+[
+    {
+        "name": "company_event",
+        "description": "Lấy thông tin sự kiện của doanh nghiệp (Cổ tức, ĐHĐCĐ...).",
+        "parameters": {
+            "type": "object",
+            "properties": {"symbol": {"type": "string"}}
+        }
+    },
+    {
+        "name": "get_published_news",
+        "description": "Tìm kiếm tin tức chuyên sâu về doanh nghiệp bằng hệ thống RAG (AI Semantic Search).",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "symbol": {"type": "string"},
+                "query": {"type": "string", "description": "Câu hỏi chi tiết hoặc từ khóa để RAG tìm kiếm (vd: 'Lợi nhuận quý 3', 'Dự án mới')."}
+            }
+        }
+    },
+    {
+        "name": "get_news_by_symbol",
+        "description": "Lấy tin liên quan đến mã chứng khoán từ nhiều chủ đề.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "symbol": {"type": "string"},
+                "query": {"type": "string"}
+            }
+        }
+    },
+    {
+        "name": "get_market_news",
+        "description": "Lấy tin tức chung toàn thị trường (Vĩ mô, Xu hướng...).",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "Từ khóa hoặc câu hỏi tìm kiếm tin tức thị trường chung (vd: 'tình hình lạm phát', 'thị trường tiền tệ')."}
+            },
+            "required": ["query"]
+        }
+    },
+    {
+        "name": "web_search_internet",
+        "description": "CHỈ sử dụng công cụ này để tìm kiếm tin tức Vĩ mô quốc tế (FED, vàng, thế giới) hoặc các sự kiện nóng hổi vừa xảy ra hôm nay trên Internet mà các nguồn nội bộ chưa có.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "Từ khóa tìm kiếm trên Google/DuckDuckGo."}
+            },
+            "required": ["query"]
+        }
+    }
+]
