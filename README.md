@@ -100,7 +100,82 @@ python -u -X utf8 agent_bot.py
 
 ---
 
-## 5. Kết quả đối chuẩn thực nghiệm
+## 5. Hướng dẫn chạy Crawl Data & Embedding (RAG Tài liệu)
+
+Module thu thập dữ liệu & embedding nằm trong thư mục `data_collector/` và file điều phối `pipeline_data.py`:
+
+### 5.1. Crawl 1 trang tài liệu cụ thể (ví dụ hướng dẫn chứng khoán)
+```powershell
+python -u -X utf8 -c "from data_collector.document_processor import extract_content; res = extract_content('https://vixs.vn/ho-tro/quy-dinh-giao-dich-hsx'); print(res['status'], res['title'], len(res['text']))"
+```
+
+### 5.2. Chạy trọn gói Pipeline: Tìm kiếm → Crawl → Chunk & Embedding → Vector Search
+Cấu hình endpoint embedding trong `.env` (ví dụ `EMBEDDING_BASE_URL=http://<ollama-gpu-host>:11434` và `EMBEDDING_MODEL=bge-m3:latest`), sau đó chạy:
+
+```powershell
+python -u -X utf8 pipeline_data.py
+```
+
+Quy trình tự động thực hiện 3 giai đoạn:
+1. **Crawl & Trích xuất:** Tìm kiếm qua DuckDuckGo / Tavily / SerpAPI và tách văn bản sạch kèm bảng Markdown (`trafilatura` + `BeautifulSoup`).
+2. **Chunk & Embedding:** Chia nhỏ văn bản (`chunk_size=800`, `overlap=100`), tạo vector qua `data_collector/vector_store.py` và lưu chỉ mục vào ChromaDB / Qdrant.
+3. **Truy xuất RAG:** Tìm Top-K đoạn văn bản tương đồng nhất để đưa vào ngữ cảnh LLM.
+
+---
+
+## 6. Hướng dẫn Chưng cất dữ liệu, Train & Serve Mô hình System 1 (GPU Server)
+
+> **Lưu ý kiến trúc:** Mã nguồn huấn luyện & phục vụ mô hình System 1 (`Qwen3.5:9B` LoRA 16-bit) được tách riêng ở module triển khai GPU **`openjev-deploy/finetune_kev_9b/`** (tối ưu cho môi trường Docker GPU NVIDIA L40 Offline / Air-gapped), tách biệt với mã nguồn Chatbot ứng dụng tại repo này.
+
+### Bước 1: Xuất & Chưng cất dữ liệu từ Langfuse Traces
+```bash
+# Trên module openjev-deploy/finetune_kev_9b/
+python3 export_langfuse_dataset.py
+python3 distill_v3_dataset.py
+```
+
+### Bước 2: Huấn luyện Supervised Fine-Tuning (LoRA 16-bit `bfloat16`) trên GPU Server
+Chạy ngầm (`-d`) trong container Docker trên GPU Server để tránh ngắt kết nối SSH:
+
+```bash
+docker exec -d vix-dual-9b bash -c "python3 finetune_kev_9b/train_kev_9b.py \
+  --init_from weights/Qwen3.5-9B-Base \
+  --train_data finetune_kev_9b/data/train_v3.jsonl \
+  --val_data finetune_kev_9b/data/val_v3.jsonl \
+  --output_dir finetune_kev_9b/checkpoints/vix-kev-9b-v3-multitask \
+  --multitask_rationale \
+  --max_length 768 \
+  --epochs 3 \
+  --batch_size 4 \
+  --grad_accum 4 \
+  --lr 2e-4 > finetune_kev_9b/train_v3.log 2>&1"
+```
+
+Theo dõi tiến trình huấn luyện:
+```bash
+docker exec -it vix-dual-9b tail -f finetune_kev_9b/train_v3.log
+```
+
+### Bước 3: Khởi chạy Serving Engine cho System 1 (`serve_kev.py`)
+Container ánh xạ cổng `8002 (container) -> 8000 (host)`:
+
+```bash
+docker start vix-dual-9b
+
+docker exec -d vix-dual-9b python3 finetune_kev_9b/serve_kev.py \
+  --port 8002 \
+  --checkpoint finetune_kev_9b/checkpoints/vix-kev-9b-v3-multitask
+```
+
+Kiểm tra server sẵn sàng:
+```bash
+curl http://localhost:8000/docs
+```
+Sau khi server trả về `HTTP 200`, đặt `KEV_SERVER_URL=http://<gpu-server-ip>:8000` và `USE_KEV=true` trong `.env` của Chatbot để tái tích hợp.
+
+---
+
+## 7. Kết quả đối chuẩn thực nghiệm
 
 Chi tiết xem tại [`report/bao_cao_so_sanh_full_llm_vs_kev_llm.md`](report/bao_cao_so_sanh_full_llm_vs_kev_llm.md) và [`report/langfuse_agent_timing_evidence.csv`](report/langfuse_agent_timing_evidence.csv):
 
