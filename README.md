@@ -16,6 +16,7 @@ kg_demo/
 ├── data_layer/              # CloudLLMClient, KevClient (System 1), KevToolSelector, DataAggregator
 ├── mcp/                     # MCP Client Manager, JSON-RPC 2.0 stdio, 7 MCP Servers & Tool Schemas
 ├── data_collector/          # Crawler (vixs.vn), Web Search (SerpAPI/Tavily/DDG) & RAG Vector Store
+├── training/                # Pipeline chưng cất dữ liệu, huấn luyện LoRA 16-bit, đánh giá & serve System 1 (Qwen3.5:9B)
 ├── observability/           # Langfuse tracing decorators (@observe_span, @observe_generation)
 ├── report/                  # Báo cáo đối chuẩn, ảnh tổng kết & file CSV bằng chứng Langfuse
 ├── web_chat_server.py       # Web Chat UI (FastAPI + Markdown/Tables, hỗ trợ mạng nội bộ LAN)
@@ -125,35 +126,40 @@ Quy trình tự động thực hiện 3 giai đoạn:
 
 ## 6. Hướng dẫn Chưng cất dữ liệu, Train & Serve Mô hình System 1 (GPU Server)
 
-> **Lưu ý kiến trúc:** Mã nguồn huấn luyện & phục vụ mô hình System 1 (`Qwen3.5:9B` LoRA 16-bit) được tách riêng ở module triển khai GPU **`openjev-deploy/finetune_kev_9b/`** (tối ưu cho môi trường Docker GPU NVIDIA L40 Offline / Air-gapped), tách biệt với mã nguồn Chatbot ứng dụng tại repo này.
+Mã nguồn chưng cất dữ liệu, huấn luyện, đánh giá và phục vụ mô hình System 1 (`Qwen3.5:9B` LoRA 16-bit) được đặt trong thư mục [`training/`](training/README.md) (tối ưu cho GPU NVIDIA L40 Offline / Air-gapped; dữ liệu `.jsonl` và trọng số/checkpoints được loại trừ khỏi Git).
+
+- [`training/export_langfuse_dataset.py`](training/export_langfuse_dataset.py): Trích xuất traces từ Langfuse thành dữ liệu huấn luyện thô.
+- [`training/distill_v3_dataset.py`](training/distill_v3_dataset.py): Chưng cất tri thức (Distillation) đa nhiệm `SafeGuard + Router + Tool Selector + Rationale`.
+- [`training/train_kev_9b.py`](training/train_kev_9b.py): Huấn luyện Supervised Fine-Tuning (LoRA 16-bit `bfloat16`, không lượng tử hóa).
+- [`training/evaluate_kev.py`](training/evaluate_kev.py) & [`training/evaluate_val_set.py`](training/evaluate_val_set.py): Đánh giá độ chính xác từng tác vụ trên tập validation.
+- [`training/serve_kev.py`](training/serve_kev.py): FastAPI Serving Engine cho System 1 (`POST /v1/predict`).
 
 ### Bước 1: Xuất & Chưng cất dữ liệu từ Langfuse Traces
 ```bash
-# Trên module openjev-deploy/finetune_kev_9b/
-python3 export_langfuse_dataset.py
-python3 distill_v3_dataset.py
+python3 training/export_langfuse_dataset.py
+python3 training/distill_v3_dataset.py
 ```
 
 ### Bước 2: Huấn luyện Supervised Fine-Tuning (LoRA 16-bit `bfloat16`) trên GPU Server
 Chạy ngầm (`-d`) trong container Docker trên GPU Server để tránh ngắt kết nối SSH:
 
 ```bash
-docker exec -d vix-dual-9b bash -c "python3 finetune_kev_9b/train_kev_9b.py \
+docker exec -d vix-dual-9b bash -c "python3 training/train_kev_9b.py \
   --init_from weights/Qwen3.5-9B-Base \
-  --train_data finetune_kev_9b/data/train_v3.jsonl \
-  --val_data finetune_kev_9b/data/val_v3.jsonl \
-  --output_dir finetune_kev_9b/checkpoints/vix-kev-9b-v3-multitask \
+  --train_data training/data/train_v3.jsonl \
+  --val_data training/data/val_v3.jsonl \
+  --output_dir training/checkpoints/vix-kev-9b-v3-multitask \
   --multitask_rationale \
   --max_length 768 \
   --epochs 3 \
   --batch_size 4 \
   --grad_accum 4 \
-  --lr 2e-4 > finetune_kev_9b/train_v3.log 2>&1"
+  --lr 2e-4 > training/train_v3.log 2>&1"
 ```
 
 Theo dõi tiến trình huấn luyện:
 ```bash
-docker exec -it vix-dual-9b tail -f finetune_kev_9b/train_v3.log
+docker exec -it vix-dual-9b tail -f training/train_v3.log
 ```
 
 ### Bước 3: Khởi chạy Serving Engine cho System 1 (`serve_kev.py`)
@@ -162,9 +168,9 @@ Container ánh xạ cổng `8002 (container) -> 8000 (host)`:
 ```bash
 docker start vix-dual-9b
 
-docker exec -d vix-dual-9b python3 finetune_kev_9b/serve_kev.py \
+docker exec -d vix-dual-9b python3 training/serve_kev.py \
   --port 8002 \
-  --checkpoint finetune_kev_9b/checkpoints/vix-kev-9b-v3-multitask
+  --checkpoint training/checkpoints/vix-kev-9b-v3-multitask
 ```
 
 Kiểm tra server sẵn sàng:

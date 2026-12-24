@@ -18,6 +18,13 @@ lib/
 output/
 scripts/
 docs/
+training/data/
+training/checkpoints/
+training/weights/
+*.jsonl
+*.safetensors
+*.bin
+*.pt
 *.docx
 *.pptx
 *.mp4
