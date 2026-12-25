@@ -25,6 +25,19 @@ kg_demo/
 └── requirements.txt         # Danh sách thư viện Python
 ```
 
+### Chi tiết các file trong thư mục `agents/`
+
+| File / Thư mục | Vai trò chính |
+|---|---|
+| [`orchestrator.py`](agents/orchestrator.py) | **Bộ điều phối trung tâm (`AgentOrchestrator`):** Điểm vào của mọi câu hỏi. Tự động chọn luồng **Hybrid** (`USE_KEV=true` — gọi `KevClient` 1 request duy nhất cho cả SafeGuard + Routing) hoặc **Full LLM** (`USE_KEV=false` — gọi lần lượt `SafeGuardAgent` → `RouterAgent`), chặn yêu cầu vi phạm, khởi tạo Agent chuyên trách và gọi `flush_observations()` cho Langfuse. |
+| [`safeguard_agent.py`](agents/safeguard_agent.py) | **Tác tử kiểm duyệt an toàn (`SafeGuardAgent`):** Kiểm tra câu hỏi có vi phạm chính sách bảo mật/nội dung không và trả về `allow` hoặc `not_allow` (dùng khi chạy chế độ Full LLM hoặc gọi trực tiếp với `KevClient`). |
+| [`router_agent.py`](agents/router_agent.py) | **Tác tử định tuyến (`RouterAgent`):** Phân loại câu hỏi người dùng vào đúng 1 trong 8 nhóm chuyên trách (`price_related`, `company_related`, `market_related`, `indicator_related`, `news_related`, `trading_related`, `vix_related`, `general`). |
+| [`agent_factory.py`](agents/agent_factory.py) | **Nhà máy khởi tạo Agent (`create_agent`):** Ánh xạ tên nhóm từ Router sang `BaseAgent` tương ứng, nạp đúng system prompt qua `PromptManager` và cấu hình từ `AGENT_CONFIGS` (tự động fallback về `GeneralAgent` nếu nhãn không hợp lệ). |
+| [`base_agent.py`](agents/base_agent.py) | **Lõi thực thi Agent (`BaseAgent`):** Chạy toàn bộ vòng đời truy xuất & trả lời của 8 Agent chuyên trách — gồm cắt ngữ cảnh `memory`, tiền chọn công cụ qua `KevToolSelector` (Multi-Candidate + Tool Suite), **Fast-Path 1-Shot MCP** (bỏ qua vòng LLM lượt 1 khi Kev-9B tự tin ≥ 85%), vòng lặp **ReAct** tối đa 3 lượt kèm cơ chế **ReAct Self-Healing** tự phục hồi danh sách tool nếu tool trả về rỗng/lỗi. |
+| [`agent_config.py`](agents/agent_config.py) | **Cấu hình tập trung (`AGENT_CONFIGS`):** Khai báo Cloud model (`CLOUD_MODEL_NAME`), `temperature`, `max_tokens`, `memory`, `max_iterations` và danh sách nhóm **MCP Server** (`Price`, `TA MCP`, `Company`, `FS MCP`, `Market MCP`, `News`, `VIX MCP`) được cấp quyền cho từng Agent. |
+| [`prompt_manager.py`](agents/prompt_manager.py) | **Quản lý System Prompt (`PromptManager`):** Đọc và cache các file `.txt` từ `agents/prompts/`, đồng thời tự động chèn thời gian thực (`{{CURRENT_DATETIME}}`) vào prompt trước khi gửi cho LLM. |
+| [`prompts/`](agents/prompts/README.md) | **Thư mục chứa System Prompts (`*.txt`):** Chứa prompt riêng cho từng Agent (được loại trừ khỏi Git vì lý do bảo mật nghiệp vụ; xem hướng dẫn cấu trúc tại [`agents/prompts/README.md`](agents/prompts/README.md)). |
+
 ---
 
 ## 2. Yêu cầu & Cài đặt
