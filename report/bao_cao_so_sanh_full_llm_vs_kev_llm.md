@@ -2,7 +2,7 @@
 
 > **Ngày lập báo cáo:** 24/12/2026  
 > **Hệ thống:** VIX-AI Multi-Agent Securities Assistant (`C:\private\datn\kg_demo`)  
-> **Cấu hình thực nghiệm:** Cloud LLM `sypham98/gpt-6-luna` qua `https://ckey.vn/v1` (100% Cloud-only, bỏ hoàn toàn Ollama local) | Kev-9B Serving Engine (`172.16.221.211:8000`, LoRA `vix-kev-9b-v3-multitask`) | Oracle DB + Qdrant (`172.16.221.211:6333`, collection `social_support_v1`)
+> **Cấu hình thực nghiệm:** Cloud LLM `gpt-6-luna` qua `https://ckey.vn/v1` (100% Cloud-only, bỏ hoàn toàn Ollama local) | Kev-9B Serving Engine (`172.16.221.211:8000`, LoRA `vix-kev-9b-v3-multitask`) | Oracle DB + Qdrant (`172.16.221.211:6333`, collection `social_support_v1`)
 
 ---
 

@@ -60,7 +60,7 @@ Các biến chính trong `.env`:
 
 ## 4. Hướng dẫn chạy hệ thống
 
-### Cách A: Chạy chế độ Hybrid (`Kev-9B System 1 + Cloud LLM`) — Khuyến nghị
+### Cách A: Chạy chế độ Hybrid (`Kev-9B System 1 + Cloud LLM`)
 
 **1. Khởi động Web Chat UI (`http://localhost:8501`):**
 ```powershell
